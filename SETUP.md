@@ -24,9 +24,19 @@ Every push to `main` then rebuilds and publishes the site automatically.
 In Supabase: **Project Settings > API**. Copy the **Project URL** and the **anon public** key
 (never the `service_role` key).
 
-- **For the live site:** GitHub repo **Settings > Secrets and variables > Actions > New repository secret**.
-  Add `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY`. Then **Actions > Deploy to GitHub Pages > Run workflow**
-  so the site rebuilds with them.
+- **For the live site:** on your repo page click **Settings** (top row) > **Secrets and variables** (left menu)
+  > **Actions** > **New repository secret**. Add two secrets, spelled exactly like this:
+  - `VITE_SUPABASE_URL` = the Project URL (`https://<project-id>.supabase.co`)
+  - `VITE_SUPABASE_ANON_KEY` = the `sb_publishable_...` key
+  
+  Then rebuild the site so it picks them up (this is a different tab from Settings):
+  1. On the repo page click the **Actions** tab (top row, between Pull requests and Projects).
+  2. In the left list click **Deploy to GitHub Pages**.
+  3. Click the grey **Run workflow** dropdown on the right, then the green **Run workflow** button.
+  4. Wait about a minute until the run shows a green check. Your site is live at
+     `https://tommymalvar.github.io/Nutrition_Showdown/`.
+  
+  (Any new push to `main` also redeploys automatically.)
 - **For testing on your computer:** copy `.env.example` to `.env.local`, paste the same two values,
   and restart `npm run dev`.
 
