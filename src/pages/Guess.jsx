@@ -1,6 +1,6 @@
 ﻿import { useRef, useState, useEffect } from 'react'
-import { Link, useNavigate } from 'react-router-dom'
-import { CARDS, DIFFICULTY, RANGES } from '../data/quizPool.js'
+import { Link, useNavigate, useLocation } from 'react-router-dom'
+import { CARDS, DIFFICULTY, RANGES, cardById } from '../data/quizPool.js'
 import { useDeck } from '../state/DeckContext.jsx'
 import DeckIcon from '../components/DeckIcon.jsx'
 import './guess.css'
@@ -49,9 +49,10 @@ function Pips({ level }) {
 export default function Guess() {
   const { cards, has, addCard } = useDeck()
   const navigate = useNavigate()
-  const [step, setStep] = useState('know') // know -> play
+  const replayCard = cardById(useLocation().state?.cardId) // set when coming from the Card Deck
+  const [step, setStep] = useState(replayCard ? 'play' : 'know') // know -> play
   const [checked, setChecked] = useState([])
-  const [card, setCard] = useState(null)
+  const [card, setCard] = useState(replayCard || null)
   const [text, setText] = useState('')
   const [result, setResult] = useState(null) // null while guessing
   const [slide, setSlide] = useState('') // '', 'out', 'in'
@@ -217,3 +218,4 @@ export default function Guess() {
     </main>
   )
 }
+

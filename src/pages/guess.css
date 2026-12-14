@@ -50,7 +50,7 @@
 
 .question { font-family: 'Young Serif', serif; font-size: 27px; line-height: 1.2; margin: 22px 26px 0; text-align: center; flex: none; }
 .photo-box { flex: 1; min-height: 0; margin: 18px 26px; background: rgba(255,255,255,.55); border: 2px solid var(--d); display: grid; place-items: center; padding: 14px; }
-.photo-box img { max-width: 100%; max-height: 100%; object-fit: contain; }
+.photo-box img { max-width: 100%; max-height: 100%; object-fit: contain; min-height: 0; }
 .answer-row { display: flex; gap: 12px; margin: 0 26px 26px; flex: none; }
 .answer-row input { flex: 1; min-width: 0; font: 800 22px 'Nunito', sans-serif; padding: 12px 14px; border: 3px solid var(--d); background: #fff; color: #1F3B1F; outline: none; }
 .answer-row input:focus { box-shadow: 4px 4px 0 var(--d); }
@@ -84,3 +84,4 @@
 .dk2 { left: 10px; top: 8px; background: var(--gold); transform: rotate(-2deg); }
 .dk1 { left: 20px; top: 2px; background: var(--orange); transform: rotate(6deg); }
 .deck-count { position: absolute; right: -6px; top: -8px; min-width: 30px; height: 30px; padding: 0 6px; background: var(--green); color: var(--cream); font-weight: 900; display: grid; place-items: center; border: 2px solid var(--cream); }
+

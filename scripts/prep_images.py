@@ -11,9 +11,8 @@ mapping = {
  "dunkin_vanilla_frosted_with_sprinkles.png": "vanilla-sprinkle-donut.png",
  "cookie_butter_donut.png": "cookie-butter-donut.png", "mocha_drink.png": "mocha-drink.png", "iced_coffee.png": "iced-coffee.png",
 }
-for f in dst.glob("*"):
-    f.unlink()
 for s, d in mapping.items():
     im = Image.open(src / s).convert("RGBA"); im.thumbnail((700, 700))
     im.save(dst / d, optimize=True)
     print(d, im.size, (dst / d).stat().st_size // 1024, "KB")
+
