@@ -1,0 +1,8 @@
+﻿node_modules
+dist
+.DS_Store
+# large original working files (not needed to run the site)
+/images/
+/images.zip
+/Dunkin_Nutrition.xlsx
+~$*
