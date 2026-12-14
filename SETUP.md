@@ -45,10 +45,18 @@ In Supabase: **Project Settings > API**. Copy the **Project URL** and the **anon
 **Authentication > Emails > Magic Link** template: change the subject and text to something like
 "You're invited to a Nutrition Showdown 1v1. Click to join." Keep the `{{ .ConfirmationURL }}` link.
 
-## Email limits
+## Email limits (and how to raise them)
 Supabase's built-in mailer is free but allows only a few emails per hour from a generic sender.
-Fine for testing and a class demo. For heavier use, connect your own sender under
-**Authentication > SMTP Settings**.
+To lift that, connect your own Gmail for sending (about 10 minutes, no code changes):
+1. Use a dedicated Gmail account (invites will appear to come from it).
+2. Google Account > Security: turn on **2-Step Verification**, then search **App passwords**, create one
+   called "Supabase", and copy the 16-character code. Keep it private. Paste it only into Supabase.
+3. Supabase **Authentication > Emails > SMTP Settings** > **Enable custom SMTP**:
+   - Sender email: the Gmail address. Sender name: Nutrition Showdown
+   - Host `smtp.gmail.com`, Port `465`, Username: the Gmail address, Password: the app password
+4. **Authentication > Rate Limits**: raise "emails sent per hour" (e.g. 100).
+Gmail allows roughly 500 emails a day. New senders may land in spam at first. For a custom sender like
+`invites@yourdomain.com` or higher volume, use Resend instead (needs a domain you own).
 
 ## Testing with two "computers"
 Open the live site in two different browsers (e.g. Chrome and Edge), each signed in as a different person,
