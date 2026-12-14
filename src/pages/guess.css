@@ -85,3 +85,6 @@
 .dk1 { left: 20px; top: 2px; background: var(--orange); transform: rotate(6deg); }
 .deck-count { position: absolute; right: -6px; top: -8px; min-width: 30px; height: 30px; padding: 0 6px; background: var(--green); color: var(--cream); font-weight: 900; display: grid; place-items: center; border: 2px solid var(--cream); }
 
+
+.closest .me { background: rgba(255,255,255,.55); padding-left: 6px; padding-right: 6px; }
+.closest .first { margin: 4px 0 0; font-size: 13px; font-weight: 700; opacity: .8; }

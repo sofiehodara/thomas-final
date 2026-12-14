@@ -1,5 +1,5 @@
 ﻿import { useState, useEffect } from 'react'
-import { Link, useNavigate } from 'react-router-dom'
+import { Link } from 'react-router-dom'
 import { useDeck } from '../state/DeckContext.jsx'
 import { cardById, DIFFICULTY } from '../data/quizPool.js'
 import './deck.css'
@@ -32,7 +32,6 @@ function Facts({ row }) {
 
 export default function Deck() {
   const { cards } = useDeck()
-  const navigate = useNavigate()
   const [openId, setOpenId] = useState(null)
   const [shown, setShown] = useState(false) // drives the slide-in
   const saved = cards.map((s) => ({ ...cardById(s.id), saved: s })).filter((c) => c.id)
@@ -106,7 +105,6 @@ export default function Deck() {
               <h3>Facts about this food</h3>
               <Facts row={open.row} />
             </div>
-            <button className="btn play-again" onClick={() => navigate('/guess', { state: { cardId: open.id } })}>Play this fact again</button>
           </aside>
         </>
       )}

@@ -1,7 +1,8 @@
 ﻿import { useRef, useState, useEffect } from 'react'
-import { Link, useNavigate, useLocation } from 'react-router-dom'
-import { CARDS, DIFFICULTY, RANGES, cardById } from '../data/quizPool.js'
+import { Link, useNavigate } from 'react-router-dom'
+import { CARDS, DIFFICULTY, RANGES } from '../data/quizPool.js'
 import { useDeck } from '../state/DeckContext.jsx'
+import { useProfile } from '../state/ProfileContext.jsx'
 import DeckIcon from '../components/DeckIcon.jsx'
 import './guess.css'
 
@@ -13,31 +14,39 @@ const KNOWLEDGE = [
   'Trans fat',
   'Not much yet',
 ]
-const NAMES = ['Maya R.', 'Jordan K.', 'Sam T.', 'Priya N.', 'Alex M.', 'Devon L.', 'Chloe W.', 'Marcus B.', 'Ines P.']
+// How often each difficulty comes up. Hard cards are rare on purpose: they should feel earned.
+const WEIGHTS = { easy: 55, medium: 35, hard: 10 }
 
 const fmt = (n) => Number(n).toLocaleString()
 const withUnit = (c, n) => `${fmt(n)}${c.unit ? ' ' + c.unit : ''}`
 const pick = (list) => list[Math.floor(Math.random() * list.length)]
 
-// Random card, preferring ones not already in the deck (falls back to the whole pool).
-function pickCard(has, avoidId) {
-  const fresh = CARDS.filter((c) => !has(c.id) && c.id !== avoidId)
-  const pool = fresh.length ? fresh : CARDS.filter((c) => c.id !== avoidId)
-  return pick(pool)
+// Random card: prefer ones not yet in the deck, then choose a difficulty by weight (hard is rare).
+export function pickCard(has, avoidId) {
+  let pool = CARDS.filter((c) => c.id !== avoidId)
+  const fresh = pool.filter((c) => !has(c.id))
+  if (fresh.length) pool = fresh
+  const levels = [...new Set(pool.map((c) => c.difficulty))]
+  let roll = Math.random() * levels.reduce((sum, l) => sum + WEIGHTS[l], 0)
+  const level = levels.find((l) => (roll -= WEIGHTS[l]) < 0) || levels[0]
+  return pick(pool.filter((c) => c.difficulty === level))
 }
 
-// Three made-up "closest answers today", sorted from closest to furthest.
-function fakeClosest(card) {
-  const names = [...NAMES].sort(() => Math.random() - 0.5).slice(0, 3)
-  const pct = RANGES[card.difficulty]
-  return names
-    .map((name) => {
-      const off = (Math.random() * 0.9 + 0.1) * pct * (Math.random() < 0.5 ? -1 : 1)
-      return { name, value: Math.max(0, Math.round(card.answer * (1 + off))) }
-    })
+// The three closest REAL answers to this card: each player's best guess, closest first.
+// `mine` is the guess that was just submitted (it is not in the saved list yet).
+function realClosest(card, answers, profiles, myId, mine) {
+  const best = new Map() // profileId -> guess closest to the answer
+  const consider = (pid, guess) => {
+    const cur = best.get(pid)
+    if (cur === undefined || Math.abs(guess - card.answer) < Math.abs(cur - card.answer)) best.set(pid, guess)
+  }
+  answers.filter((a) => a.cardId === card.id).forEach((a) => consider(a.profileId, a.guess))
+  consider(myId, mine)
+  return [...best.entries()]
+    .map(([pid, value]) => ({ pid, value, name: profiles.find((p) => p.id === pid)?.username || 'Player', you: pid === myId }))
     .sort((a, b) => Math.abs(a.value - card.answer) - Math.abs(b.value - card.answer))
+    .slice(0, 3)
 }
-
 function Pips({ level }) {
   return (
     <span className="pips" aria-hidden="true">
@@ -48,11 +57,11 @@ function Pips({ level }) {
 
 export default function Guess() {
   const { cards, has, addCard } = useDeck()
+  const { profile, profiles, answers, recordAnswer } = useProfile()
   const navigate = useNavigate()
-  const replayCard = cardById(useLocation().state?.cardId) // set when coming from the Card Deck
-  const [step, setStep] = useState(replayCard ? 'play' : 'know') // know -> play
+  const [step, setStep] = useState('know') // know -> play
   const [checked, setChecked] = useState([])
-  const [card, setCard] = useState(replayCard || null)
+  const [card, setCard] = useState(null)
   const [text, setText] = useState('')
   const [result, setResult] = useState(null) // null while guessing
   const [slide, setSlide] = useState('') // '', 'out', 'in'
@@ -82,7 +91,8 @@ export default function Guess() {
     if (!canSubmit) return
     const correct = Math.abs(guessNumber - card.answer) <= card.answer * RANGES[card.difficulty]
     const status = !correct ? 'wrong' : has(card.id) ? 'dup' : 'added'
-    setResult({ guess: guessNumber, correct, status, closest: fakeClosest(card) })
+    setResult({ guess: guessNumber, correct, status, closest: realClosest(card, answers, profiles, profile.id, guessNumber) })
+    recordAnswer({ cardId: card.id, guess: guessNumber, correct, source: 'solo' }) // saved to this profile
     if (status === 'added') {
       addCard({ id: card.id, guess: guessNumber, savedAt: Date.now() })
       setHoldBack(1)
@@ -195,10 +205,11 @@ export default function Guess() {
                 {result.status === 'added' && <div className="status added">Added to your Card Deck!</div>}
                 {result.status === 'dup' && <div className="status dup">Already in your Card Deck</div>}
                 <div className="closest">
-                  <small>Closest answers today</small>
+                  <small>Closest answers</small>
                   {result.closest.map((c, i) => (
-                    <div key={c.name}><span>{i + 1}. {c.name}</span><b>{withUnit(card, c.value)}</b></div>
+                    <div key={c.pid} className={c.you ? 'me' : ''}><span>{i + 1}. {c.name}{c.you ? ' (you)' : ''}</span><b>{withUnit(card, c.value)}</b></div>
                   ))}
+                  {result.closest.length === 1 && <p className="first">You're the first to answer this card. Invite a friend to compete!</p>}
                 </div>
               </div>
             )}
@@ -218,4 +229,5 @@ export default function Guess() {
     </main>
   )
 }
+
 

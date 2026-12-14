@@ -1,6 +1,7 @@
 ﻿import { useMemo } from 'react'
 import { Link } from 'react-router-dom'
 import { PHOTOS } from '../data/photos.js'
+import { useProfile } from '../state/ProfileContext.jsx'
 
 const TILE_COLORS = ['#F7CF57', '#E8896A', '#D9A96F', '#EFA7B8', '#9CCB78', '#E9BB7A', '#C97B66', '#F2B05E', '#D6A27C', '#8FC4A0']
 
@@ -59,6 +60,7 @@ function Column({ photos, colIndex, direction }) {
 
 export default function Home() {
   const cols = useMemo(dealColumns, [])
+  const { profile } = useProfile()
   return (
     <main className="home">
       <div className="home-cols" aria-hidden="true">
@@ -66,6 +68,8 @@ export default function Home() {
         <Column photos={cols[1]} colIndex={1} direction="up" />
         <Column photos={cols[2]} colIndex={2} direction="down" />
       </div>
+
+      <Link to="/profile" className="corner-btn top-left">{profile ? `☺ ${profile.username}` : 'Create profile'}</Link>
 
       <Link to="/about" className="corner-btn top-right">What is this?</Link>
       <Link to="/deck" className="corner-btn bottom-right"><span className="heart">♥</span> My Card Deck</Link>
@@ -94,3 +98,4 @@ export default function Home() {
     </main>
   )
 }
+

@@ -1,18 +1,18 @@
 ﻿import { useState, useRef, useEffect } from 'react'
 import { Link } from 'react-router-dom'
-import { CARDS, DIFFICULTY } from '../data/quizPool.js'
+import { CARDS, DIFFICULTY, RANGES } from '../data/quizPool.js'
+import { useProfile } from '../state/ProfileContext.jsx'
 import './guess.css'
 import './quiz.css'
 
-const FRIENDS = ['Maya R.', 'Jordan K.', 'Sam T.', 'Priya N.', 'Alex M.', 'Devon L.']
 const ROUNDS = 5
-const KEY = 'nutrition-showdown-1v1'
+const KEY = 'nutrition-showdown-1v1' // one record per profile: KEY-<profileId>
 
 const fmt = (n) => Number(n).toLocaleString()
 const withUnit = (c, n) => `${fmt(n)}${c.unit ? ' ' + c.unit : ''}`
 
-function loadStats() {
-  try { return { wins: 0, losses: 0, prizes: 0, ...JSON.parse(localStorage.getItem(KEY)) } } catch { return { wins: 0, losses: 0, prizes: 0 } }
+function loadStats(key) {
+  try { return { wins: 0, losses: 0, prizes: 0, ...JSON.parse(localStorage.getItem(key)) } } catch { return { wins: 0, losses: 0, prizes: 0 } }
 }
 
 // 5 questions, each about a different food where possible.
@@ -53,9 +53,13 @@ function Prize({ onClose }) {
 }
 
 export default function Quiz() {
-  const [stats, setStats] = useState(loadStats)
+  const { profile, profiles, recordAnswer } = useProfile()
+  const statsKey = `${KEY}-${profile.id}`
+  const [stats, setStats] = useState(() => loadStats(statsKey))
+  const friends = profiles.filter((p) => p.id !== profile.id).map((p) => p.username)
   const [phase, setPhase] = useState('landing') // landing | pre | game | end
-  const [friend, setFriend] = useState(FRIENDS[0])
+  const [chosen, setChosen] = useState('')
+  const friend = friends.includes(chosen) ? chosen : friends[0] || ''
   const [invited, setInvited] = useState(false)
   const [ready, setReady] = useState(false)
   const [friendReady, setFriendReady] = useState(false)
@@ -69,7 +73,7 @@ export default function Quiz() {
   const timers = useRef([])
   const later = (fn, ms) => timers.current.push(setTimeout(fn, ms))
   useEffect(() => () => timers.current.forEach(clearTimeout), [])
-  useEffect(() => { localStorage.setItem(KEY, JSON.stringify(stats)) }, [stats])
+  useEffect(() => { localStorage.setItem(statsKey, JSON.stringify(stats)) }, [stats, statsKey])
 
   const invite = () => {
     setInvited(true)
@@ -93,6 +97,7 @@ export default function Quiz() {
     const dy = Math.abs(guessNumber - card.answer), dt = Math.abs(them - card.answer)
     const winner = dy < dt ? 'you' : dt < dy ? 'them' : 'tie'
     setReveal({ you: guessNumber, them, winner })
+    recordAnswer({ cardId: card.id, guess: guessNumber, correct: dy <= card.answer * RANGES[card.difficulty], source: '1v1' })
     if (winner !== 'tie') setScore((s) => ({ ...s, [winner]: s[winner] + 1 }))
   }
 
@@ -116,11 +121,12 @@ export default function Quiz() {
           <h1>1v1 Quiz</h1>
           <p>Challenge a classmate to 5 rounds. Closest guess wins each round.</p>
           <label className="field">Invite a friend
-            <select value={friend} onChange={(e) => setFriend(e.target.value)} disabled={invited}>
-              {FRIENDS.map((f) => <option key={f}>{f}</option>)}
+            <select value={friend} onChange={(e) => setChosen(e.target.value)} disabled={invited || !friends.length}>
+              {friends.length ? friends.map((f) => <option key={f}>{f}</option>) : <option>No other players yet</option>}
             </select>
           </label>
-          <button className="btn" onClick={invite} disabled={invited}>{invited ? 'Invite sent…' : 'Invite'}</button>
+          <button className="btn" onClick={invite} disabled={invited || !friends.length}>{invited ? 'Invite sent…' : 'Invite'}</button>
+          {!friends.length && <p className="note">Friends show up here once they have a profile. <Link to="/profile">Add another profile</Link> or send them the invite link from your profile page.</p>}
           {invited && <p className="note">Invite sent to {friend}. Waiting for them to join…</p>}
         </section>
         {stats.prizes > 0 && (
