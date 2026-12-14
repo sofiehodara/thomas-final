@@ -7,3 +7,6 @@ dist
 /Dunkin_Nutrition.xlsx
 ~$*
 *.zip
+
+.env.local
+.env

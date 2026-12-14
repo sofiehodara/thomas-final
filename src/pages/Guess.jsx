@@ -1,4 +1,4 @@
-﻿import { useRef, useState, useEffect } from 'react'
+import { useRef, useState, useEffect } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { CARDS, DIFFICULTY, RANGES } from '../data/quizPool.js'
 import { useDeck } from '../state/DeckContext.jsx'
@@ -33,20 +33,21 @@ export function pickCard(has, avoidId) {
 }
 
 // The three closest REAL answers to this card: each player's best guess, closest first.
-// `mine` is the guess that was just submitted (it is not in the saved list yet).
-function realClosest(card, answers, profiles, myId, mine) {
-  const best = new Map() // profileId -> guess closest to the answer
-  const consider = (pid, guess) => {
+// `rows` are saved answers from everyone (with usernames); `mine` is the guess just made.
+function rankAnswers(card, rows, myId, myName, mine) {
+  const best = new Map() // profileId -> { value, name }
+  const consider = (pid, name, guess) => {
     const cur = best.get(pid)
-    if (cur === undefined || Math.abs(guess - card.answer) < Math.abs(cur - card.answer)) best.set(pid, guess)
+    if (!cur || Math.abs(guess - card.answer) < Math.abs(cur.value - card.answer)) best.set(pid, { value: guess, name })
   }
-  answers.filter((a) => a.cardId === card.id).forEach((a) => consider(a.profileId, a.guess))
-  consider(myId, mine)
+  rows.forEach((r) => consider(r.profile_id, r.profiles?.username || 'Player', Number(r.guess)))
+  consider(myId, myName, mine)
   return [...best.entries()]
-    .map(([pid, value]) => ({ pid, value, name: profiles.find((p) => p.id === pid)?.username || 'Player', you: pid === myId }))
+    .map(([pid, v]) => ({ pid, ...v, you: pid === myId }))
     .sort((a, b) => Math.abs(a.value - card.answer) - Math.abs(b.value - card.answer))
     .slice(0, 3)
 }
+
 function Pips({ level }) {
   return (
     <span className="pips" aria-hidden="true">
@@ -57,7 +58,7 @@ function Pips({ level }) {
 
 export default function Guess() {
   const { cards, has, addCard } = useDeck()
-  const { profile, profiles, answers, recordAnswer } = useProfile()
+  const { profile, recordAnswer, fetchCardAnswers } = useProfile()
   const navigate = useNavigate()
   const [step, setStep] = useState('know') // know -> play
   const [checked, setChecked] = useState([])
@@ -91,8 +92,13 @@ export default function Guess() {
     if (!canSubmit) return
     const correct = Math.abs(guessNumber - card.answer) <= card.answer * RANGES[card.difficulty]
     const status = !correct ? 'wrong' : has(card.id) ? 'dup' : 'added'
-    setResult({ guess: guessNumber, correct, status, closest: realClosest(card, answers, profiles, profile.id, guessNumber) })
-    recordAnswer({ cardId: card.id, guess: guessNumber, correct, source: 'solo' }) // saved to this profile
+    const shown = card
+    setResult({ guess: guessNumber, correct, status, closest: rankAnswers(card, [], profile.id, profile.username, guessNumber) })
+    // Save this guess for everyone to see, then load the real leaderboard for this card.
+    recordAnswer({ cardId: card.id, guess: guessNumber, correct })
+      .then(() => fetchCardAnswers(shown.id))
+      .then((rows) => setResult((r) => (r && r.guess === guessNumber ? { ...r, closest: rankAnswers(shown, rows, profile.id, profile.username, guessNumber) } : r)))
+      .catch(() => {})
     if (status === 'added') {
       addCard({ id: card.id, guess: guessNumber, savedAt: Date.now() })
       setHoldBack(1)

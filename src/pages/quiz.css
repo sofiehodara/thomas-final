@@ -56,3 +56,10 @@
 .stat-row div { background: #fff; border: 2px solid var(--green); padding: 12px 26px; display: grid; }
 .stat-row b { font-family: 'Young Serif', serif; font-weight: 400; font-size: 34px; }
 .stat-row small { font-weight: 800; letter-spacing: .06em; text-transform: uppercase; font-size: 11px; }
+
+.invite-form { display: grid; gap: 12px; justify-items: center; width: 100%; }
+.rowlist { width: min(420px, 100%); display: grid; gap: 8px; text-align: left; }
+.rowlist small { font-weight: 800; letter-spacing: .08em; text-transform: uppercase; font-size: 11px; }
+.rowlist div { display: flex; align-items: center; justify-content: space-between; gap: 12px; background: #fff; border: 2px solid var(--green); padding: 8px 8px 8px 14px; font-weight: 700; }
+.rowlist .btn { padding: 8px 18px; font-size: 15px; }
+.locked { margin: 0 26px 26px; padding: 14px; background: rgba(255,255,255,.6); border: 2px solid var(--d); text-align: center; font-size: 18px; font-weight: 700; }

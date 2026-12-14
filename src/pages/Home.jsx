@@ -1,4 +1,4 @@
-﻿import { useMemo } from 'react'
+import { useMemo } from 'react'
 import { Link } from 'react-router-dom'
 import { PHOTOS } from '../data/photos.js'
 import { useProfile } from '../state/ProfileContext.jsx'
@@ -69,7 +69,7 @@ export default function Home() {
         <Column photos={cols[2]} colIndex={2} direction="down" />
       </div>
 
-      <Link to="/profile" className="corner-btn top-left">{profile ? `☺ ${profile.username}` : 'Create profile'}</Link>
+      <Link to="/profile" className="corner-btn top-left">{profile ? `☺ ${profile.username}` : 'Sign in'}</Link>
 
       <Link to="/about" className="corner-btn top-right">What is this?</Link>
       <Link to="/deck" className="corner-btn bottom-right"><span className="heart">♥</span> My Card Deck</Link>
