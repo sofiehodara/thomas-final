@@ -28,7 +28,7 @@ export default function Profile() {
   const sendLink = async (e) => {
     e.preventDefault()
     setBusy(true); setErr(null)
-    const res = await signIn({ email, username })
+    const res = await signIn(email)
     setBusy(false)
     if (res.error) setErr(res)
     else setSent(email.trim())
@@ -85,7 +85,7 @@ export default function Profile() {
     body = (
       <section className="know-panel q-panel">
         <h1>Check your email</h1>
-        <p>We sent a sign-in link to <b>{sent}</b>. Open it on this computer to finish creating your profile.</p>
+        <p>We sent a sign-in link to <b>{sent}</b>. Open it to continue. New players pick a username next.</p>
         <p className="fine">No email? Check spam, or wait a minute and try again.</p>
         <button className="btn ghost" onClick={() => setSent(null)}>Use a different email</button>
       </section>
@@ -93,17 +93,14 @@ export default function Profile() {
   } else {
     body = (
       <form className="know-panel q-panel" onSubmit={sendLink} noValidate>
-        <h1>Create your profile</h1>
-        <p>Your profile saves your answers and Card Deck, and lets friends invite you to a 1v1.</p>
-        <label className="field">Username
-          <input className={err?.error === 'username' ? 'bad' : ''} value={username} onChange={(e) => setUsername(e.target.value)} autoFocus autoComplete="username" maxLength={20} placeholder="e.g. snackscholar" />
-        </label>
+        <h1>Sign in to play</h1>
+        <p>Enter your email and we'll send you a sign-in link. New here? You'll pick a username right after.</p>
         <label className="field">Email
-          <input className={err?.error === 'email' ? 'bad' : ''} type="email" value={email} onChange={(e) => setEmail(e.target.value)} autoComplete="email" placeholder="you@northeastern.edu" />
+          <input className={err?.error === 'email' ? 'bad' : ''} type="email" value={email} onChange={(e) => setEmail(e.target.value)} autoFocus autoComplete="email" placeholder="you@northeastern.edu or you@gmail.com" />
         </label>
         {err && <p className="form-error" role="alert">{err.message}</p>}
-        <button className="btn" disabled={busy || !username.trim() || !email.trim()}>{busy ? 'Sending…' : 'Email me a sign-in link'}</button>
-        <p className="fine">No password. We email a link to confirm it's you. Already have a profile? Use the same email. Other players only ever see your username.</p>
+        <button className="btn" disabled={busy || !email.trim()}>{busy ? 'Sending…' : 'Email me a sign-in link'}</button>
+        <p className="fine">No password. Other players only ever see your username, never your email.</p>
       </form>
     )
   }

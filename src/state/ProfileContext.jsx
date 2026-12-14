@@ -1,9 +1,8 @@
-﻿import { createContext, useContext, useState, useEffect, useCallback } from 'react'
+import { createContext, useContext, useState, useEffect, useCallback } from 'react'
 import { supabase, configured, siteUrl } from '../lib/supabase.js'
 
 // Sign-in is by emailed link (no passwords). A "profile" is the person's row in the
-// profiles table: a unique username. The email itself stays private inside Supabase auth.
-const PENDING = 'nutrition-showdown-pending-profile'
+// profiles table: a unique username, chosen right after the first sign-in. The email stays private inside Supabase auth.
 const USERNAME_RE = /^[A-Za-z0-9_.-]{3,20}$/
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/
 const USERNAME_MSG = 'Username must be 3–20 characters: letters, numbers, _ . or -'
@@ -32,7 +31,6 @@ export function ProfileProvider({ children }) {
   }, [])
 
   const uid = session?.user?.id
-  const email = session?.user?.email
 
   useEffect(() => {
     if (!configured || session === undefined) return
@@ -42,17 +40,7 @@ export function ProfileProvider({ children }) {
     ;(async () => {
       const { data } = await supabase.from('profiles').select('*').eq('id', uid).maybeSingle()
       if (cancelled) return
-      if (data) { setProfile(data); return }
-      // First sign-in on the same browser that asked for a username: create the profile now.
-      try {
-        const pending = JSON.parse(localStorage.getItem(PENDING) || 'null')
-        if (pending && pending.email?.toLowerCase() === email?.toLowerCase()) {
-          const res = await insertProfile(uid, pending.username)
-          localStorage.removeItem(PENDING)
-          if (!cancelled && res.profile) { setProfile(res.profile); return }
-        }
-      } catch { /* ignore */ }
-      if (!cancelled) setProfile(null)
+      setProfile(data || null) // null = signed in but no username yet
     })()
     return () => { cancelled = true }
   }, [uid, session === undefined]) // eslint-disable-line react-hooks/exhaustive-deps
@@ -65,12 +53,10 @@ export function ProfileProvider({ children }) {
     return error ? { error: error.message } : {}
   }, [])
 
-  // Both fields are required. The username is remembered until the link is clicked.
-  const signIn = useCallback(async ({ email: e, username }) => {
-    const em = e.trim(), u = username.trim()
-    if (!USERNAME_RE.test(u)) return { error: 'username', message: USERNAME_MSG }
+  // Step 1: just the email. The username is asked for after the emailed link is opened.
+  const signIn = useCallback(async (e) => {
+    const em = e.trim()
     if (!EMAIL_RE.test(em)) return { error: 'email', message: 'Please enter a valid email address.' }
-    localStorage.setItem(PENDING, JSON.stringify({ email: em, username: u }))
     const res = await sendLink(em)
     return res.error ? { error: 'other', message: res.error } : { sent: true }
   }, [sendLink])
