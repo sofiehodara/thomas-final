@@ -1,15 +1,17 @@
 ﻿import { Routes, Route } from 'react-router-dom'
 import Home from './pages/Home.jsx'
+import Guess from './pages/Guess.jsx'
 import ComingSoon from './pages/ComingSoon.jsx'
 
 export default function App() {
   return (
     <Routes>
       <Route path="/" element={<Home />} />
-      <Route path="/guess" element={<ComingSoon title="Guessing Game" />} />
+      <Route path="/guess" element={<Guess />} />
       <Route path="/quiz" element={<ComingSoon title="1v1 Quiz" />} />
       <Route path="/deck" element={<ComingSoon title="My Card Deck" />} />
       <Route path="/about" element={<ComingSoon title="Why Nutrition Showdown?" />} />
     </Routes>
   )
 }
+
