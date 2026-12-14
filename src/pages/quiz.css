@@ -1,0 +1,48 @@
+﻿.q-panel { text-align: center; display: flex; flex-direction: column; align-items: center; gap: 16px; }
+.q-panel p { margin: 0; }
+.q-panel h1 { font-size: 46px; }
+.field { display: grid; gap: 8px; text-align: left; font-weight: 800; width: min(360px, 100%); }
+.field select { font: 700 18px 'Nunito', sans-serif; padding: 12px; border: 2px solid var(--green); background: #fff; color: var(--green); }
+.note { font-weight: 700; opacity: .85; min-height: 1.3em; }
+.record { position: fixed; bottom: 28px; left: 50%; transform: translateX(-50%); background: var(--cream); border: 2px solid var(--green); box-shadow: 4px 4px 0 var(--green); padding: 10px 24px; font-weight: 700; font-size: 18px; }
+.record b { font-family: 'Young Serif', serif; font-size: 22px; font-weight: 400; }
+
+.players { display: flex; align-items: center; gap: 18px; margin: 6px 0; }
+.pl { width: 190px; padding: 18px; background: #fff; border: 2px solid var(--green); display: grid; gap: 6px; font-size: 18px; }
+.pl span { font-weight: 700; opacity: .6; }
+.pl.ok { background: #DDF0C8; box-shadow: 4px 4px 0 var(--green); }
+.pl.ok span { opacity: 1; }
+.vsmark { font-family: 'Young Serif', serif; font-size: 28px; }
+.btn-row { display: flex; gap: 16px; }
+.big-score { font-family: 'Young Serif', serif; font-size: 80px; line-height: 1; }
+.big-score b { font-weight: 400; }
+
+.scoreboard { display: flex; gap: 24px; align-items: center; font-weight: 800; font-size: 18px; background: var(--cream); border: 2px solid var(--green); box-shadow: 4px 4px 0 var(--green); padding: 8px 20px; }
+.scoreboard b { font-family: 'Young Serif', serif; font-weight: 400; font-size: 22px; }
+.duel { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 10px; }
+.duel div { background: rgba(255,255,255,.6); border: 2px solid var(--d); padding: 10px 14px; text-align: center; }
+.duel .win { background: var(--green); color: var(--cream); border-color: var(--green); box-shadow: 4px 4px 0 var(--d); }
+.duel small { display: block; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; font-size: 12px; }
+.duel b { font-family: 'Young Serif', serif; font-weight: 400; font-size: 30px; }
+
+/* ---- prize ---- */
+.prize-tile { position: fixed; right: 32px; bottom: 28px; display: flex; align-items: center; gap: 12px; background: var(--gold); color: #1F3B1F; border: 2px solid var(--green); box-shadow: 5px 5px 0 var(--green); padding: 14px 22px; font-weight: 900; font-size: 18px; animation: wiggle 1.6s ease-in-out infinite; }
+.mini-gift { width: 22px; height: 22px; background: var(--orange); border: 2px solid var(--green); position: relative; }
+.mini-gift::after { content: ''; position: absolute; left: 50%; top: 0; bottom: 0; width: 4px; margin-left: -2px; background: var(--green); }
+@keyframes wiggle { 0%, 70%, 100% { transform: rotate(0); } 75% { transform: rotate(-3deg); } 85% { transform: rotate(3deg); } 95% { transform: rotate(-2deg); } }
+.prize { background: var(--cream); border: 3px solid var(--green); box-shadow: 10px 10px 0 var(--green); padding: 40px 56px 34px; text-align: center; display: grid; gap: 14px; justify-items: center; max-width: 440px; }
+.prize h2 { font-size: 38px; }
+.prize p { margin: 0; font-weight: 700; }
+.gift { position: relative; width: 150px; height: 140px; background: none; border: 0; padding: 0; }
+.gift .box { position: absolute; left: 10px; right: 10px; bottom: 0; height: 80px; background: var(--orange); border: 3px solid var(--green); }
+.gift .lid { position: absolute; left: 0; right: 0; bottom: 74px; height: 32px; background: #F7CF57; border: 3px solid var(--green); transform-origin: left bottom; transition: transform .6s cubic-bezier(.3, 1.6, .5, 1); z-index: 2; }
+.gift .ribbon { position: absolute; left: 50%; margin-left: -9px; width: 18px; bottom: 0; height: 80px; background: var(--green); z-index: 1; }
+.gift:not(.open):hover { animation: wiggle .8s infinite; }
+.gift.open .lid { transform: translate(-30px, -50px) rotate(-38deg); }
+.gift.open .ribbon { opacity: 0; }
+.reward { position: absolute; left: 50%; bottom: 20px; width: 70px; height: 70px; margin-left: -35px; display: grid; place-items: center; font-size: 52px; color: #F2C94C; text-shadow: 3px 3px 0 var(--green); animation: rise .8s ease-out forwards; z-index: 1; }
+@keyframes rise { from { transform: translateY(20px) scale(.2) rotate(-90deg); opacity: 0; } to { transform: translateY(-48px) scale(1) rotate(0); opacity: 1; } }
+.confetti { position: absolute; left: 50%; top: 40%; width: 10px; height: 10px; background: var(--blue); animation: burst .9s ease-out forwards; z-index: 3; }
+.confetti[style*='--h: 1'] { background: var(--orange); }
+.confetti[style*='--h: 2'] { background: var(--green); }
+@keyframes burst { from { transform: rotate(var(--a)) translateY(0); opacity: 1; } to { transform: rotate(var(--a)) translateY(-120px) rotate(200deg); opacity: 0; } }
