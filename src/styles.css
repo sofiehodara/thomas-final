@@ -84,3 +84,8 @@ button { font-family: inherit; cursor: pointer; }
 
 @media (prefers-reduced-motion: reduce) { .home-track { animation: none; } }
 
+
+/* shared close button */
+.x-btn { position: absolute; top: 14px; right: 14px; width: 42px; height: 42px; background: var(--cream); border: 2px solid var(--green); box-shadow: 3px 3px 0 var(--green); font-size: 18px; font-weight: 900; color: var(--green); }
+.x-btn:hover { background: var(--green); color: var(--cream); }
+.x-btn { position: absolute; top: 14px; right: 14px; }
