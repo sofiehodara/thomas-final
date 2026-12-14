@@ -9,7 +9,7 @@ mapping = {
  "red_beans_and_rice.png": "red-beans-rice.png", "glazed_donut.png": "glazed-donut.png",
  "chocolate_frosted.png": "chocolate-sprinkle-donut.png",
  "dunkin_vanilla_frosted_with_sprinkles.png": "vanilla-sprinkle-donut.png",
- "cookie_butter_donut.png": "cookie-butter-donut.png", "mocha_drink.png": "mocha-drink.png", "iced_coffee.png": "iced-coffee.png",
+ "cookie_butter_donut.png": "cookie-butter-donut.png", "mocha_drink.png": "mocha-drink.png", "iced_coffee.png": "iced-coffee-2.png",
 }
 for s, d in mapping.items():
     im = Image.open(src / s).convert("RGBA"); im.thumbnail((700, 700))

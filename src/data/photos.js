@@ -16,7 +16,7 @@ export const PHOTOS = [
   { id: 'vanilla-sprinkle-donut', file: 'vanilla-sprinkle-donut.png', quiz: false },
   { id: 'cookie-butter-donut', file: 'cookie-butter-donut.png', quiz: false },
   { id: 'mocha-drink', file: 'mocha-drink.png', quiz: false },
-  { id: 'iced-coffee', file: 'iced-coffee.png', quiz: false },
+  { id: 'iced-coffee', file: 'iced-coffee-2.png', quiz: false },
 ].map((p) => ({ ...p, src: base + p.file }))
 
 export const photoById = (id) => PHOTOS.find((p) => p.id === id)
