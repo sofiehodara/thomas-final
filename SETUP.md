@@ -12,6 +12,7 @@ Every push to `main` then rebuilds and publishes the site automatically.
 1. Go to https://supabase.com, sign up, click **New project** (any name, pick and save a database password).
 2. Wait about a minute, then open **SQL Editor > New query**.
 3. Paste the entire contents of `supabase/schema.sql` and click **Run**. It should say "Success".
+   (If you ran an older copy and see "permission denied for table ...", run `supabase/grants.sql` the same way.)
 
 ## 3. Tell Supabase your site address (one time, covers invite emails too)
 **Authentication > URL Configuration**:
